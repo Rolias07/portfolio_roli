@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rolias Ladislas SITON — Hala Madrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+
+<!--
+  ╔══════════════════════════════════════════════╗
+  ║   SUPABASE SQL — À exécuter dans Supabase    ║
+  ╚══════════════════════════════════════════════╝
+
+  CREATE TABLE IF NOT EXISTS contact_messages (
+    id         uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+    name       text NOT NULL,
+    email      text NOT NULL,
+    subject    text NOT NULL,
+    message    text NOT NULL,
+    created_at timestamptz DEFAULT now()
+  );
+  ALTER TABLE contact_messages ENABLE ROW LEVEL SECURITY;
+  CREATE POLICY "Allow public insert"
+  ON contact_messages FOR INSERT TO anon WITH CHECK (true);
+-->
+
+<style>
+/* ═══════════════════════════════════════
+   CSS CUSTOM PROPERTIES
+═══════════════════════════════════════ */
+:root {
+  --bg:        #0a0a0f;
+  --bg2:       #0f0f1a;
+  --bg3:       #13131f;
+  --gold:      #C8A84B;
+  --gold2:     #e8c96a;
+  --white:     #f0ede6;
+  --muted:     rgba(240,237,230,0.45);
+  --border:    rgba(200,168,75,0.18);
+  --border2:   rgba(200,168,75,0.35);
+  --font-h:    'Syne', sans-serif;
+  --font-b:    'DM Sans', sans-serif;
+  --radius:    14px;
+  --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-b);
+  background: var(--bg);
+  color: var(--white);
+  overflow-x: hidden;
+  line-height: 1.7;
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+ul { list-style: none; }
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+/* ═══════════════════════════════════════
+   NOISE OVERLAY
+═══════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 0 2rem;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background var(--transition), backdrop-filter var(--transition);
+}
+nav.scrolled {
+  background: rgba(10,10,15,0.82);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--font-h);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+.nav-logo span { color: var(--white); }
+.nav-links {
+  display: flex;
+  gap: 2rem;
+}
+.nav-links a {
+  font-size: 0.82rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color var(--transition);
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width var(--transition);
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 24px; height: 2px;
+  background: var(--gold);
+  border-radius: 2px;
+  transition: var(--transition);
+}
+.hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.hamburger.active span:nth-child(2) { opacity: 0; }
+.hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 70px; left: 0; right: 0;
+  background: rgba(10,10,15,0.97);
+  backdrop-filter: blur(20px);
+  padding: 2rem;
+  z-index: 999;
+  border-bottom: 1px solid var(--border);
+}
+.mobile-menu.open { display: block; }
+.mobile-menu a {
+  display: block;
+  padding: 0.9rem 0;
+  font-size: 1.1rem;
+  font-family: var(--font-h);
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 1px;
+  transition: color var(--transition);
+}
+.mobile-menu a:hover { color: var(--gold); }
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 7rem 1.5rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+#hero::before {
+  content: 'RM';
+  position: absolute;
+  font-family: var(--font-h);
+  font-size: clamp(160px, 35vw, 400px);
+  font-weight: 800;
+  color: rgba(200,168,75,0.04);
+  letter-spacing: -0.05em;
+  user-select: none;
+  pointer-events: none;
+  line-height: 1;
+}
+.hero-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--border2);
+  padding: 6px 18px;
+  border-radius: 30px;
+  margin-bottom: 2rem;
+  animation: fadeDown 0.8s ease both;
+}
+.hero-name {
+  font-family: var(--font-h);
+  font-size: clamp(2.8rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1.0;
+  margin-bottom: 1rem;
+  animation: fadeUp 0.9s ease 0.1s both;
+}
+.hero-name .gold { color: var(--gold); }
+.typing-wrap {
+  font-size: clamp(0.9rem, 2.2vw, 1.15rem);
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 2.5rem;
+  min-height: 2em;
+  animation: fadeUp 1s ease 0.25s both;
+}
+#typed-text { color: var(--gold2); font-style: normal; font-weight: 500; }
+.cursor {
+  display: inline-block;
+  width: 2px; height: 1.1em;
+  background: var(--gold);
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.hero-phrase {
+  font-family: var(--font-h);
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  font-weight: 600;
+  color: var(--white);
+  max-width: 600px;
+  margin: 0 auto 3rem;
+  animation: fadeUp 1s ease 0.4s both;
+  border-left: 3px solid var(--gold);
+  padding-left: 1rem;
+  text-align: left;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--gold);
+  color: #0a0a0f;
+  padding: 14px 36px;
+  border-radius: 40px;
+  font-family: var(--font-h);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: var(--transition);
+  animation: fadeUp 1s ease 0.55s both;
+}
+.hero-cta:hover { background: var(--gold2); transform: translateY(-3px); }
+.scroll-hint {
+  position: absolute;
+  bottom: 2.5rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted);
+  animation: fadeUp 1s ease 1s both;
+}
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollDown 1.8s ease infinite;
+}
+@keyframes scrollDown { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.4)} }
+
+/* ═══════════════════════════════════════
+   SECTION BASE
+═══════════════════════════════════════ */
+section {
+  padding: 6rem 1.5rem;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+.section-label {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+}
+.section-title {
+  font-family: var(--font-h);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+}
+.section-line {
+  width: 50px; height: 2px;
+  background: var(--gold);
+  margin-bottom: 3rem;
+}
+
+/* ═══════════════════════════════════════
+   ABOUT
+═══════════════════════════════════════ */
+#about { background: var(--bg2); }
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 5rem;
+  align-items: center;
+}
+.about-photo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.about-photo-ring {
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.about-photo-ring::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed var(--border);
+  animation: rotateSlow 20s linear infinite;
+}
+@keyframes rotateSlow { to { transform: rotate(360deg); } }
+.about-photo-inner {
+  width: 250px; height: 250px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+}
+.about-photo-inner img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.photo-placeholder {
+  font-family: var(--font-h);
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--gold);
+  text-align: center;
+  line-height: 1.2;
+}
+.about-name-tag {
+  position: absolute;
+  bottom: -15px;
+  background: var(--gold);
+  color: #0a0a0f;
+  padding: 8px 20px;
+  border-radius: 30px;
+  font-family: var(--font-h);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.about-bio {
+  font-size: 1.05rem;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+  font-style: italic;
+  border-left: 2px solid var(--gold);
+  padding-left: 1.2rem;
+}
+.about-info { margin-bottom: 2.5rem; display: flex; flex-direction: column; gap: 10px; }
+.about-info-row { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; }
+.about-info-row .lbl { color: var(--muted); min-width: 90px; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; }
+.about-info-row .val { color: var(--white); }
+.about-info-row a.val { color: var(--gold); transition: color var(--transition); }
+.about-info-row a.val:hover { color: var(--gold2); }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.stat-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  text-align: center;
+  transition: var(--transition);
+}
+.stat-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.stat-num {
+  font-family: var(--font-h);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat-lbl { font-size: 0.72rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+/* ═══════════════════════════════════════
+   PALMARES (stats)
+═══════════════════════════════════════ */
+#palmares { background: var(--bg); }
+.palm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.5rem;
+}
+.palm-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 1rem;
+  text-align: center;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.palm-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform var(--transition);
+}
+.palm-card:hover { border-color: var(--border2); transform: translateY(-5px); }
+.palm-card:hover::before { transform: scaleX(1); }
+.palm-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+.palm-num {
+  font-family: var(--font-h);
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+  counter-reset: none;
+}
+.palm-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 6px; letter-spacing: 0.5px; }
+
+/* ═══════════════════════════════════════
+   STAFF & JOUEURS
+═══════════════════════════════════════ */
+#staff { background: var(--bg2); }
+#joueurs { background: var(--bg); }
+.members-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.5rem;
+}
+.member-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 1rem 1.2rem;
+  text-align: center;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.member-card:hover { border-color: var(--border2); transform: translateY(-5px); }
+.member-photo {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  overflow: hidden;
+  border: 2px solid var(--border2);
+  background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+}
+.member-photo img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.member-initials {
+  font-family: var(--font-h);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+.member-num {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: var(--gold);
+  color: #0a0a0f;
+  font-family: var(--font-h);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.member-name {
+  font-family: var(--font-h);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.member-role {
+  font-size: 0.75rem;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+}
+.member-nat {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.pos-title {
+  font-family: var(--font-h);
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 2.5rem 0 1.2rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.pos-title:first-child { margin-top: 0; }
+
+/* ═══════════════════════════════════════
+   OBJECTIFS
+═══════════════════════════════════════ */
+#objectifs { background: var(--bg2); }
+.obj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.obj-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.obj-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(200,168,75,0.07);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.obj-card:hover { border-color: var(--border2); transform: translateY(-6px); }
+.obj-card:hover::before { opacity: 1; }
+.obj-num {
+  font-family: var(--font-h);
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: var(--gold);
+  opacity: 0.3;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.obj-icon { font-size: 2rem; margin-bottom: 1rem; }
+.obj-title {
+  font-family: var(--font-h);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+.obj-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+
+/* ═══════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════ */
+#contact { background: var(--bg); }
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 5rem;
+  align-items: start;
+}
+.contact-info h3 {
+  font-family: var(--font-h);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.contact-info p { font-size: 0.9rem; color: var(--muted); margin-bottom: 2rem; line-height: 1.8; }
+.contact-links { display: flex; flex-direction: column; gap: 12px; }
+.contact-link {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 0.9rem; color: var(--muted);
+  transition: color var(--transition);
+}
+.contact-link:hover { color: var(--gold); }
+.contact-link-icon {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { margin-bottom: 1.2rem; }
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--white);
+  font-family: var(--font-b);
+  font-size: 0.9rem;
+  transition: border-color var(--transition);
+  outline: none;
+}
+.form-group input:focus,
+.form-group textarea:focus { border-color: var(--gold); }
+.form-group textarea { height: 130px; resize: none; }
+.btn-submit {
+  width: 100%;
+  background: var(--gold);
+  color: #0a0a0f;
+  border: none;
+  padding: 14px;
+  border-radius: 10px;
+  font-family: var(--font-h);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-submit:hover { background: var(--gold2); transform: translateY(-2px); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+#formSuccess {
+  display: none;
+  text-align: center;
+  padding: 3rem 1rem;
+}
+#formSuccess .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+#formSuccess h3 {
+  font-family: var(--font-h);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+}
+#formSuccess p { color: var(--muted); }
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+.footer-logo {
+  font-family: var(--font-h);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+.footer-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; }
+.footer-socials {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 1.5rem;
+}
+.footer-social {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  transition: var(--transition);
+}
+.footer-social:hover { border-color: var(--gold); transform: translateY(-3px); }
+.footer-copy { font-size: 0.78rem; color: var(--muted); }
+
+/* ═══════════════════════════════════════
+   SCROLL ANIMATIONS
+═══════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* ═══════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════ */
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: 1fr; text-align: center; }
+  .about-info-row { justify-content: center; }
+  .stats-grid { grid-template-columns: repeat(3,1fr); }
+  .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+}
+@media (max-width: 600px) {
+  section { padding: 4rem 1rem; }
+  .form-row { grid-template-columns: 1fr; }
+  .palm-grid { grid-template-columns: repeat(2,1fr); }
+  .members-grid { grid-template-columns: repeat(2,1fr); }
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .about-photo-ring { width: 220px; height: 220px; }
+  .about-photo-inner { width: 196px; height: 196px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAV
+═══════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo">Hala <span>Madrid</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#palmares">Palmarès</a></li>
+    <li><a href="#staff">Staff</a></li>
+    <li><a href="#joueurs">Joueurs</a></li>
+    <li><a href="#objectifs">Objectifs</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMenu()">À propos</a>
+  <a href="#palmares" onclick="closeMenu()">Palmarès</a>
+  <a href="#staff" onclick="closeMenu()">Staff</a>
+  <a href="#joueurs" onclick="closeMenu()">Joueurs</a>
+  <a href="#objectifs" onclick="closeMenu()">Objectifs</a>
+  <a href="#contact" onclick="closeMenu()">Contact</a>
+</div>
+
+<!-- ═══════════════════════════════════════
+     HERO
+═══════════════════════════════════════ -->
+<section id="hero">
+  <div style="position:relative;z-index:1;max-width:800px;">
+    <div class="hero-badge">Madridista · Abomey, Bénin · Hala Madrid 🤍</div>
+    <h1 class="hero-name">Rolias Ladislas<br><span class="gold">SITON</span></h1>
+    <div class="typing-wrap">
+      "<span id="typed-text"></span><span class="cursor"></span>"
+    </div>
+    <p class="hero-phrase">Le Real Madrid ne joue pas au football — il écrit l'Histoire.</p>
+    <a href="#about" class="hero-cta">Découvrir ↓</a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ABOUT
+═══════════════════════════════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-photo-wrap reveal">
+        <div class="about-photo-ring">
+          <div class="about-photo-inner">
+            <!-- Remplacez "photoreal.jpg" par le chemin réel de votre photo -->
+            <img src="photoreal.jpg" alt="Rolias Ladislas SITON"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="photo-placeholder" style="display:none;">RL<br>S</div>
+          </div>
+          <div class="about-name-tag">Rolias · Madridista</div>
+        </div>
+      </div>
+      <div>
+        <p class="section-label reveal">À propos</p>
+        <h2 class="section-title reveal reveal-delay-1">Qui suis-je ?</h2>
+        <div class="section-line reveal reveal-delay-2"></div>
+        <p class="about-bio reveal reveal-delay-2">Depuis que je respire, je suis Madridista pour la vie.</p>
+        <div class="about-info reveal reveal-delay-3">
+          <div class="about-info-row">
+            <span class="lbl">Nom</span>
+            <span class="val">Rolias Ladislas SITON</span>
+          </div>
+          <div class="about-info-row">
+            <span class="lbl">Localisation</span>
+            <span class="val">Abomey, Bénin 🇧🇯</span>
+          </div>
+          <div class="about-info-row">
+            <span class="lbl">Email</span>
+            <a href="mailto:roliassiton@gmail.com" class="val">roliassiton@gmail.com</a>
+          </div>
+          <div class="about-info-row">
+            <span class="lbl">Facebook</span>
+            <a href="https://www.facebook.com/search/top?q=Rolias%20Ladislas" target="_blank" class="val">Rolias Ladislas</a>
+          </div>
+          <div class="about-info-row">
+            <span class="lbl">WhatsApp</span>
+            <a href="https://wa.me/0157706633" target="_blank" class="val">+0157706633</a>
+          </div>
+        </div>
+        <div class="stats-grid reveal reveal-delay-4">
+          <div class="stat-card">
+            <div class="stat-num" data-target="15">0</div>
+            <div class="stat-lbl">Ligues des Champions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" data-target="36">0</div>
+            <div class="stat-lbl">Titres Liga</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" data-target="101">0</div>
+            <div class="stat-lbl">Trophées totaux</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PALMARES
+═══════════════════════════════════════ -->
+<section id="palmares">
+  <div class="container">
+    <p class="section-label reveal">Palmarès officiel</p>
+    <h2 class="section-title reveal reveal-delay-1">Les trophées du Real</h2>
+    <div class="section-line reveal reveal-delay-2"></div>
+    <div class="palm-grid">
+      <div class="palm-card reveal reveal-delay-1">
+        <div class="palm-icon">🏆</div>
+        <div class="palm-num" data-target="15">0</div>
+        <div class="palm-lbl">Ligues des Champions</div>
+      </div>
+      <div class="palm-card reveal reveal-delay-2">
+        <div class="palm-icon">⭐</div>
+        <div class="palm-num" data-target="6">0</div>
+        <div class="palm-lbl">Super Coupe d'Europe</div>
+      </div>
+      <div class="palm-card reveal reveal-delay-3">
+        <div class="palm-icon">🌍</div>
+        <div class="palm-num" data-target="5">0</div>
+        <div class="palm-lbl">Coupe du Monde des Clubs</div>
+      </div>
+      <div class="palm-card reveal reveal-delay-4">
+        <div class="palm-icon">🥇</div>
+        <div class="palm-num" data-target="36">0</div>
+        <div class="palm-lbl">Liga (Esp.)</div>
+      </div>
+      <div class="palm-card reveal reveal-delay-5">
+        <div class="palm-icon">🏅</div>
+        <div class="palm-num" data-target="20">0</div>
+        <div class="palm-lbl">Coupe du Roi</div>
+      </div>
+      <div class="palm-card reveal reveal-delay-1">
+        <div class="palm-icon">🎖️</div>
+        <div class="palm-num" data-target="13">0</div>
+        <div class="palm-lbl">Super Coupe d'Espagne</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     STAFF
+═══════════════════════════════════════ -->
+<section id="staff">
+  <div class="container">
+    <p class="section-label reveal">Direction & Encadrement</p>
+    <h2 class="section-title reveal reveal-delay-1">Staff du Club</h2>
+    <div class="section-line reveal reveal-delay-2"></div>
+
+    <p class="pos-title reveal">Direction</p>
+    <div class="members-grid">
+      <div class="member-card reveal reveal-delay-1">
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Florentino_Perez_2019.jpg/440px-Florentino_Perez_2019.jpg"
+               alt="Florentino Pérez"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">FP</div>
+        </div>
+        <div class="member-name">Florentino Pérez</div>
+        <div class="member-role">Président</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-2">
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Jos%C3%A9_%C3%81ngel_S%C3%A1nchez_2019.jpg/440px-Jos%C3%A9_%C3%81ngel_S%C3%A1nchez_2019.jpg"
+               alt="José Ángel Sánchez"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">JS</div>
+        </div>
+        <div class="member-name">José Ángel Sánchez</div>
+        <div class="member-role">Directeur Général</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+    </div>
+
+    <p class="pos-title reveal">Staff technique</p>
+    <div class="members-grid">
+      <div class="member-card reveal reveal-delay-1">
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Xabi_Alonso_2024.jpg/440px-Xabi_Alonso_2024.jpg"
+               alt="Xabi Alonso"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">XA</div>
+        </div>
+        <div class="member-name">Xabi Alonso</div>
+        <div class="member-role">Entraîneur principal</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-2">
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Alvaro_Arbeloa_2014.jpg/440px-Alvaro_Arbeloa_2014.jpg"
+               alt="Álvaro Arbeloa"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">AA</div>
+        </div>
+        <div class="member-name">Álvaro Arbeloa</div>
+        <div class="member-role">Entraîneur adjoint</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-3">
+        <div class="member-photo">
+          <div class="member-initials">AP</div>
+        </div>
+        <div class="member-name">Antonio Pintus</div>
+        <div class="member-role">Préparateur physique</div>
+        <div class="member-nat">🇮🇹 Italie</div>
+      </div>
+      <div class="member-card reveal reveal-delay-4">
+        <div class="member-photo">
+          <div class="member-initials">CL</div>
+        </div>
+        <div class="member-name">Carlos Lalín</div>
+        <div class="member-role">Préparateur physique</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-5">
+        <div class="member-photo">
+          <div class="member-initials">OC</div>
+        </div>
+        <div class="member-name">Óscar Celada</div>
+        <div class="member-role">Médecin du club</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     JOUEURS
+═══════════════════════════════════════ -->
+<section id="joueurs">
+  <div class="container">
+    <p class="section-label reveal">Effectif 2025-2026</p>
+    <h2 class="section-title reveal reveal-delay-1">Les Joueurs</h2>
+    <div class="section-line reveal reveal-delay-2"></div>
+
+    <!-- GARDIENS -->
+    <p class="pos-title reveal">🧤 Gardiens de but</p>
+    <div class="members-grid">
+      <div class="member-card reveal reveal-delay-1">
+        <div class="member-num">1</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Thibaut_Courtois_2018.jpg/440px-Thibaut_Courtois_2018.jpg" alt="Courtois" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">TC</div>
+        </div>
+        <div class="member-name">Thibaut Courtois</div>
+        <div class="member-role">Gardien</div>
+        <div class="member-nat">🇧🇪 Belgique</div>
+      </div>
+      <div class="member-card reveal reveal-delay-2">
+        <div class="member-num">13</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Andriy_Lunin_2022.jpg/440px-Andriy_Lunin_2022.jpg" alt="Lunin" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">AL</div>
+        </div>
+        <div class="member-name">Andriy Lunin</div>
+        <div class="member-role">Gardien</div>
+        <div class="member-nat">🇺🇦 Ukraine</div>
+      </div>
+      <div class="member-card reveal reveal-delay-3">
+        <div class="member-num">26</div>
+        <div class="member-photo"><div class="member-initials">FG</div></div>
+        <div class="member-name">Fran González</div>
+        <div class="member-role">Gardien</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+    </div>
+
+    <!-- DÉFENSEURS -->
+    <p class="pos-title reveal">🛡️ Défenseurs</p>
+    <div class="members-grid">
+      <div class="member-card reveal reveal-delay-1">
+        <div class="member-num">2</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Dani_Carvajal_2018.jpg/440px-Dani_Carvajal_2018.jpg" alt="Carvajal" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">DC</div>
+        </div>
+        <div class="member-name">Daniel Carvajal</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-2">
+        <div class="member-num">3</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Eder_Militao_2022.jpg/440px-Eder_Militao_2022.jpg" alt="Militão" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">EM</div>
+        </div>
+        <div class="member-name">Éder Militão</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🇧🇷 Brésil</div>
+      </div>
+      <div class="member-card reveal reveal-delay-3">
+        <div class="member-num">4</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/David_Alaba_2021.jpg/440px-David_Alaba_2021.jpg" alt="Alaba" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">DA</div>
+        </div>
+        <div class="member-name">David Alaba</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🇦🇹 Autriche</div>
+      </div>
+      <div class="member-card reveal reveal-delay-4">
+        <div class="member-num">6</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Dean_Huijsen_2024.jpg/440px-Dean_Huijsen_2024.jpg" alt="Huijsen" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">DH</div>
+        </div>
+        <div class="member-name">Dean Huijsen</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-5">
+        <div class="member-num">12</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Trent_Alexander-Arnold_2019.jpg/440px-Trent_Alexander-Arnold_2019.jpg" alt="TAA" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">TA</div>
+        </div>
+        <div class="member-name">T. Alexander-Arnold</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre</div>
+      </div>
+      <div class="member-card reveal reveal-delay-1">
+        <div class="member-num">17</div>
+        <div class="member-photo"><div class="member-initials">RA</div></div>
+        <div class="member-name">Raúl Asencio</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-2">
+        <div class="member-num">18</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Alvaro_Carreras_2023.jpg/440px-Alvaro_Carreras_2023.jpg" alt="Carreras" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">AC</div>
+        </div>
+        <div class="member-name">Álvaro Carreras</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-3">
+        <div class="member-num">20</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Fran_Garcia_2023.jpg/440px-Fran_Garcia_2023.jpg" alt="Fran Garcia" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">FG</div>
+        </div>
+        <div class="member-name">Fran García</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-4">
+        <div class="member-num">22</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Antonio_Rudiger_2021.jpg/440px-Antonio_Rudiger_2021.jpg" alt="Rüdiger" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">AR</div>
+        </div>
+        <div class="member-name">Antonio Rüdiger</div>
+        <div class="member-role">Défenseur</div>
+        <div class="member-nat">🇩🇪 Allemagne</div>
+      </div>
+    </div>
+
+    <!-- MILIEUX -->
+    <p class="pos-title reveal">⚙️ Milieux de terrain</p>
+    <div class="members-grid">
+      <div class="member-card reveal reveal-delay-1">
+        <div class="member-num">5</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Aurélien_Tchouaméni_2022.jpg/440px-Aurélien_Tchouaméni_2022.jpg" alt="Tchouaméni" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">AT</div>
+        </div>
+        <div class="member-name">A. Tchouaméni</div>
+        <div class="member-role">Milieu</div>
+        <div class="member-nat">🇫🇷 France</div>
+      </div>
+      <div class="member-card reveal reveal-delay-2">
+        <div class="member-num">8</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Jude_Bellingham_2023.jpg/440px-Jude_Bellingham_2023.jpg" alt="Bellingham" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">JB</div>
+        </div>
+        <div class="member-name">Jude Bellingham</div>
+        <div class="member-role">Milieu</div>
+        <div class="member-nat">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre</div>
+      </div>
+      <div class="member-card reveal reveal-delay-3">
+        <div class="member-num">10</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Brahim_Diaz_2022.jpg/440px-Brahim_Diaz_2022.jpg" alt="Brahim" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">BD</div>
+        </div>
+        <div class="member-name">Brahim Díaz</div>
+        <div class="member-role">Milieu</div>
+        <div class="member-nat">🇲🇦 Maroc</div>
+      </div>
+      <div class="member-card reveal reveal-delay-4">
+        <div class="member-num">14</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Eduardo_Camavinga_2022.jpg/440px-Eduardo_Camavinga_2022.jpg" alt="Camavinga" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">EC</div>
+        </div>
+        <div class="member-name">E. Camavinga</div>
+        <div class="member-role">Milieu</div>
+        <div class="member-nat">🇫🇷 France</div>
+      </div>
+      <div class="member-card reveal reveal-delay-5">
+        <div class="member-num">15</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Ferland_Mendy_2021.jpg/440px-Ferland_Mendy_2021.jpg" alt="Mendy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">FM</div>
+        </div>
+        <div class="member-name">Ferland Mendy</div>
+        <div class="member-role">Milieu/Défenseur</div>
+        <div class="member-nat">🇫🇷 France</div>
+      </div>
+      <div class="member-card reveal reveal-delay-1">
+        <div class="member-num">16</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Arda_Güler_2023.jpg/440px-Arda_Güler_2023.jpg" alt="Güler" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">AG</div>
+        </div>
+        <div class="member-name">Arda Güler</div>
+        <div class="member-role">Milieu</div>
+        <div class="member-nat">🇹🇷 Turquie</div>
+      </div>
+      <div class="member-card reveal reveal-delay-2">
+        <div class="member-num">19</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Dani_Ceballos_2022.jpg/440px-Dani_Ceballos_2022.jpg" alt="Ceballos" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">DC</div>
+        </div>
+        <div class="member-name">Dani Ceballos</div>
+        <div class="member-role">Milieu</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-3">
+        <div class="member-num">24</div>
+        <div class="member-photo"><div class="member-initials">GG</div></div>
+        <div class="member-name">Gonzalo García</div>
+        <div class="member-role">Milieu</div>
+        <div class="member-nat">🇪🇸 Espagne</div>
+      </div>
+      <div class="member-card reveal reveal-delay-4">
+        <div class="member-num">25</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Franco_Mastantuono_2024.jpg/440px-Franco_Mastantuono_2024.jpg" alt="Mastantuono" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">FM</div>
+        </div>
+        <div class="member-name">F. Mastantuono</div>
+        <div class="member-role">Milieu</div>
+        <div class="member-nat">🇦🇷 Argentine</div>
+      </div>
+    </div>
+
+    <!-- ATTAQUANTS -->
+    <p class="pos-title reveal">⚽ Attaquants</p>
+    <div class="members-grid">
+      <div class="member-card reveal reveal-delay-1">
+        <div class="member-num">7</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Kylian_Mbapp%C3%A9_2023.jpg/440px-Kylian_Mbapp%C3%A9_2023.jpg" alt="Mbappé" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">KM</div>
+        </div>
+        <div class="member-name">Kylian Mbappé</div>
+        <div class="member-role">Attaquant</div>
+        <div class="member-nat">🇫🇷 France</div>
+      </div>
+      <div class="member-card reveal reveal-delay-2">
+        <div class="member-num">11</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Rodrygo_Goes_2022.jpg/440px-Rodrygo_Goes_2022.jpg" alt="Rodrygo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">RO</div>
+        </div>
+        <div class="member-name">Rodrygo</div>
+        <div class="member-role">Attaquant</div>
+        <div class="member-nat">🇧🇷 Brésil</div>
+      </div>
+      <div class="member-card reveal reveal-delay-3">
+        <div class="member-num">21</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Vin%C3%ADcius_J%C3%BAnior_2022.jpg/440px-Vin%C3%ADcius_J%C3%BAnior_2022.jpg" alt="Vinicius" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">VJ</div>
+        </div>
+        <div class="member-name">Vinícius Júnior</div>
+        <div class="member-role">Attaquant</div>
+        <div class="member-nat">🇧🇷 Brésil</div>
+      </div>
+      <div class="member-card reveal reveal-delay-4">
+        <div class="member-num">27</div>
+        <div class="member-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Endrick_2024.jpg/440px-Endrick_2024.jpg" alt="Endrick" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="member-initials" style="display:none;">EN</div>
+        </div>
+        <div class="member-name">Endrick</div>
+        <div class="member-role">Attaquant</div>
+        <div class="member-nat">🇧🇷 Brésil</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     OBJECTIFS
+═══════════════════════════════════════ -->
+<section id="objectifs">
+  <div class="container">
+    <p class="section-label reveal">Ma mission</p>
+    <h2 class="section-title reveal reveal-delay-1">Objectifs du site</h2>
+    <div class="section-line reveal reveal-delay-2"></div>
+    <div class="obj-grid">
+      <div class="obj-card reveal reveal-delay-1">
+        <div class="obj-num">01</div>
+        <div class="obj-icon">🏟️</div>
+        <div class="obj-title">Tout savoir sur le Real Madrid</div>
+        <p class="obj-desc">Un espace dédié à l'histoire, au palmarès, aux joueurs et à tout ce qui fait la grandeur du club le plus titré du monde.</p>
+      </div>
+      <div class="obj-card reveal reveal-delay-2">
+        <div class="obj-num">02</div>
+        <div class="obj-icon">⚡</div>
+        <div class="obj-title">Infos en temps réel</div>
+        <p class="obj-desc">Connaître à temps les actualités du Real Madrid : résultats, transferts, blessures et annonces officielles du club.</p>
+      </div>
+      <div class="obj-card reveal reveal-delay-3">
+        <div class="obj-num">03</div>
+        <div class="obj-icon">🤍</div>
+        <div class="obj-title">Partager la passion</div>
+        <p class="obj-desc">Être Madridista c'est bien plus qu'un club, c'est une religion. Ce site est un hommage à l'amour inconditionnel pour le Real Madrid.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     CONTACT
+═══════════════════════════════════════ -->
+<section id="contact">
+  <div class="container">
+    <p class="section-label reveal">Me contacter</p>
+    <h2 class="section-title reveal reveal-delay-1">Parlons-en</h2>
+    <div class="section-line reveal reveal-delay-2"></div>
+    <div class="contact-grid">
+      <div class="reveal reveal-delay-1">
+        <h3>Hala Madrid ! 🤍</h3>
+        <p>Tu es Madridista ? Tu veux discuter du Real, des matchs, des transferts ? N'hésite pas à m'écrire !</p>
+        <div class="contact-links">
+          <a href="mailto:roliassiton@gmail.com" class="contact-link">
+            <div class="contact-link-icon">📧</div>
+            roliassiton@gmail.com
+          </a>
+          <a href="https://wa.me/0157706633" target="_blank" class="contact-link">
+            <div class="contact-link-icon">💬</div>
+            WhatsApp : +0157706633
+          </a>
+          <a href="https://www.facebook.com/search/top?q=Rolias%20Ladislas" target="_blank" class="contact-link">
+            <div class="contact-link-icon">👤</div>
+            Facebook : Rolias Ladislas
+          </a>
+          <div class="contact-link">
+            <div class="contact-link-icon">📍</div>
+            Abomey, Bénin 🇧🇯
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <form id="contactForm">
+          <div id="formSuccess">
+            <div class="success-icon">✅</div>
+            <h3>Message envoyé !</h3>
+            <p>Merci pour ton message. Je te répondrai très vite. Hala Madrid ! 🤍</p>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nom</label>
+              <input type="text" id="fname" placeholder="Ton nom" required>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="femail" placeholder="Ton email" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Sujet</label>
+            <input type="text" id="fsubject" placeholder="Sujet du message" required>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea id="fmessage" placeholder="Ton message..." required></textarea>
+          </div>
+          <button type="submit" class="btn-submit" id="submitBtn">Envoyer le message ✉️</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">Hala Madrid 🤍</div>
+  <p class="footer-sub">Rolias Ladislas SITON — Madridista depuis toujours — Abomey, Bénin</p>
+  <div class="footer-socials">
+    <a href="https://www.facebook.com/search/top?q=Rolias%20Ladislas" target="_blank" class="footer-social" title="Facebook">👤</a>
+    <a href="https://wa.me/0157706633" target="_blank" class="footer-social" title="WhatsApp">💬</a>
+    <a href="mailto:roliassiton@gmail.com" class="footer-social" title="Email">📧</a>
+  </div>
+  <p class="footer-copy">© <span id="year"></span> Rolias Ladislas SITON — Real Madrid Fan Site</p>
+</footer>
+
+<!-- SDK Supabase AVANT le script principal -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ═══════════════════════════════════════
+   CONFIG SUPABASE
+   → Remplace les valeurs ci-dessous par tes vraies clés Supabase
+═══════════════════════════════════════ */
+const SUPABASE_URL  = 'https://REMPLACE.supabase.co';
+const SUPABASE_ANON = 'REMPLACE_PAR_TA_CLE_ANON';
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+/* ═══════════════════════════════════════
+   ANNÉE DYNAMIQUE
+═══════════════════════════════════════ */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ═══════════════════════════════════════
+   NAV SCROLL EFFECT
+═══════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+/* ═══════════════════════════════════════
+   HAMBURGER MENU
+═══════════════════════════════════════ */
+function toggleMenu() {
+  document.getElementById('hamburger').classList.toggle('active');
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMenu() {
+  document.getElementById('hamburger').classList.remove('active');
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════
+   TYPING EFFECT
+═══════════════════════════════════════ */
+const phrases = [
+  "Sur cette terre, y en a qui disent... non, moi le foot j'aime pas !",
+  "Mais les pauvres ! Mais les pauvres ! Qu'est-ce qu'ils ratent !",
+  "C'est tellement bon, c'est tellement beau.",
+  "Hala Madrid y nada más... le Real est ma religion.",
+  "Depuis que je respire, je suis Madridista pour la vie.",
+  "13 Ligue des Champions. Un seul amour. Real Madrid."
+];
+let phraseIdx = 0, charIdx = 0, deleting = false;
+const typedEl = document.getElementById('typed-text');
+
+function typeLoop() {
+  const current = phrases[phraseIdx];
+  if (!deleting) {
+    typedEl.textContent = current.slice(0, charIdx + 1);
+    charIdx++;
+    if (charIdx === current.length) { deleting = true; setTimeout(typeLoop, 2200); return; }
+  } else {
+    typedEl.textContent = current.slice(0, charIdx - 1);
+    charIdx--;
+    if (charIdx === 0) {
+      deleting = false;
+      phraseIdx = (phraseIdx + 1) % phrases.length;
+      setTimeout(typeLoop, 400);
+      return;
+    }
+  }
+  setTimeout(typeLoop, deleting ? 28 : 45);
+}
+typeLoop();
+
+/* ═══════════════════════════════════════
+   SCROLL REVEAL (Intersection Observer)
+═══════════════════════════════════════ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ═══════════════════════════════════════
+   COUNTER ANIMATION
+═══════════════════════════════════════ */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const duration = 1800;
+  const step = target / (duration / 16);
+  let current = 0;
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) { el.textContent = target; clearInterval(timer); return; }
+    el.textContent = Math.floor(current);
+  }, 16);
+}
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !e.target.dataset.counted) {
+      e.target.dataset.counted = 'true';
+      animateCounter(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+
+/* ═══════════════════════════════════════
+   FORMULAIRE SUPABASE
+═══════════════════════════════════════ */
+document.getElementById('contactForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Envoi en cours...';
+
+  const name    = document.getElementById('fname').value.trim();
+  const email   = document.getElementById('femail').value.trim();
+  const subject = document.getElementById('fsubject').value.trim();
+  const message = document.getElementById('fmessage').value.trim();
+
+  try {
+    const { error } = await db.from('contact_messages').insert([{ name, email, subject, message }]);
+    if (error) throw error;
+
+    document.querySelectorAll('.form-group, .form-row, .btn-submit').forEach(el => {
+      el.style.display = 'none';
+    });
+    const success = document.getElementById('formSuccess');
+    success.style.display = 'block';
+    success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  } catch (err) {
+    alert('Erreur lors de l\'envoi : ' + (err.message || 'Inconnue'));
+    btn.disabled = false;
+    btn.textContent = 'Envoyer le message ✉️';
+  }
+});
+</script>
+</body>
+</html>
